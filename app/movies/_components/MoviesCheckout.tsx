@@ -13,7 +13,7 @@ import { ticketContext } from "./context";
 import { eventNames } from "process";
 import { NotAvailable } from "./NotAvailable";
 import { MobileBooking } from "./MobileBooking";
-
+import { saveSeats } from "@/libs/cloud-storage";
 export interface ticketInfo {
   seatId: string;
   price: number;
@@ -77,6 +77,9 @@ export const MoviesCheckout = ({ movie }: Props) => {
         : [...current, { seatId, price, active: true }],
     );
   };
+  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
+      await saveSeats({id: movie.id, bookedSeats: selectedSeats.map((seat) => seat.seatId), date: date, time: movie.time})
+    }
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     setClicked(event.currentTarget.id);
@@ -134,7 +137,7 @@ export const MoviesCheckout = ({ movie }: Props) => {
             )}
           </div>
 
-          <Booking date={date} isAvailable={isAvailabe} />
+          <Booking date={date} isAvailable={isAvailabe} onSubmit={handleSubmit} />
         </div>
           <MobileBooking/>
       </div>
