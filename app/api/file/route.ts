@@ -17,7 +17,7 @@ export async function GET(request: Request) {
 
   return new NextResponse(file.stream, {
     headers: {
-      'Content-Type': file.blob.contentType,
+      'Content-Type': file.blob.contentType ?? 'application/octet-stream',
       'X-Content-Type-Options': 'nosniff',
     },
   });
