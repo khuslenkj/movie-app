@@ -1,17 +1,16 @@
-// 'use server'
 import { getNowPlayingMovies, requestMovieDetailsData } from "@/libs/tmdb";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MoviePagePreview } from "@/app/movies/_components/MoviePagePreview";
 import { MoviesCheckout } from "../_components/MoviesCheckout";
 import { put } from "@vercel/blob";
+import { useQuery } from "@tanstack/react-query";
 
-// type seatInfo = {
-//   date: string;
-//   time: string;
-//   bookedSeats: string[];
-//   id: number;
-// };
+export const instant = false
+
+interface MoviePageProps {
+  params: Promise<{ id: string }>;
+}
 
 export const generateStaticParams = async () => {
   const movies = await getNowPlayingMovies();
@@ -44,28 +43,14 @@ export async function generateMetadata({
     },
   };
 }
-// export const saveSeats = async (values: seatInfo) => {
-//   const newData = {
-//     ...values,
-//     createdAt: new Date().toISOString(),
-//   };
-//   await put(
-//     `seats/${newData.id}-${newData.date}-${newData.time}.json`,
-//     JSON.stringify(newData),
-//     {
-//       access: "private",
-//       allowOverwrite: true,
-//       contentType: "application/json",
-//     },
-//   );
-// };
 
-const MoviesPage = async ({ params }: PageProps<"/movies/[id]">) => {
+const MoviesPage = async ({ params }: MoviePageProps) => {
   const { id } = await params;
   const movies = await getNowPlayingMovies();
   const movie = movies.find((movie) => movie.id === Number(id));
 
   if (!movie) notFound();
+
 
   const moviesDetails = await requestMovieDetailsData(movie.id);
   const trailer = moviesDetails.videos.results.find(

@@ -6,6 +6,7 @@ import {
   MouseEvent,
   createContext,
   useContext,
+  useEffect,
 } from "react";
 import { Booking } from "./Booking";
 import { Seats } from "./Seats";
@@ -13,7 +14,9 @@ import { ticketContext } from "./context";
 import { eventNames } from "process";
 import { NotAvailable } from "./NotAvailable";
 import { MobileBooking } from "./MobileBooking";
-import { saveSeats } from "@/libs/cloud-storage";
+import { BookingData, saveSeats } from "@/libs/cloud-storage";
+import { useQuery } from "@tanstack/react-query";
+
 export interface ticketInfo {
   seatId: string;
   price: number;
@@ -60,12 +63,36 @@ const getDays = (today: string): Day[] =>
     };
   });
 
+async function fetchFile(path: string): Promise<BookingData> {
+  const res = await fetch(`/api/file?path=${encodeURIComponent(path)}`);
+  if (res.status === 404) throw new Error("not-found");
+  if (!res.ok) throw new Error(`Failed (${res.status})`);
+  return res.json();
+}
+
 export const MoviesCheckout = ({ movie }: Props) => {
   const [clicked, setClicked] = useState("0");
-  const [date, setDate] = useState("Choose date");
+  const today = useSyncExternalStore(
+    subscribeToToday,
+    getToday,
+    getServerToday,
+  );
+  const days = today ? getDays(today) : [];
+  const [date, setDate] = useState(
+    `${days[0]?.weekday}, ${days[0]?.month} ${days[0]?.day}, 2026 · ${movie.time} · Hall ${movie.hall}`,
+  );
   const [activeStatus, setActiveStatus] = useState(false);
   const [selectedSeats, setSelectedSeats] = useState<ticketInfo[]>([]);
   const [isAvailabe, setIsAvailable] = useState(false);
+
+  const path = `seats/${movie.id}-${date}-${movie.time}.json`;
+
+  const { data } = useQuery({
+    queryKey: ["getseats", path],
+    queryFn: () => fetchFile(path),
+  });
+  const bookedSeatsJson = JSON.stringify(data);
+  const bookedSeats = data;
 
   const handleSelect = (event: MouseEvent<HTMLButtonElement>) => {
     const seatId = event.currentTarget.id;
@@ -78,8 +105,13 @@ export const MoviesCheckout = ({ movie }: Props) => {
     );
   };
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
-      await saveSeats({id: movie.id, bookedSeats: selectedSeats.map((seat) => seat.seatId), date: date, time: movie.time})
-    }
+    await saveSeats({
+      id: movie.id,
+      allbookedSeats: selectedSeats.map((seat) => seat.seatId),
+      date: date,
+      time: movie.time,
+    });
+  };
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     setClicked(event.currentTarget.id);
@@ -90,13 +122,6 @@ export const MoviesCheckout = ({ movie }: Props) => {
     setDate(event.currentTarget.value);
     setIsAvailable(true);
   };
-
-  const today = useSyncExternalStore(
-    subscribeToToday,
-    getToday,
-    getServerToday,
-  );
-  const days = today ? getDays(today) : [];
 
   return (
     <ticketContext.Provider value={selectedSeats}>
@@ -131,15 +156,23 @@ export const MoviesCheckout = ({ movie }: Props) => {
               <div className="text-xs font-normal">{`Hall ${movie.hall}`}</div>
             </div>
             {isAvailabe ? (
-              <Seats hall={movie.hall} onSelect={handleSelect} />
+              <Seats
+                hall={movie.hall}
+                onSelect={handleSelect}
+                bookedSeats={bookedSeats}
+              />
             ) : (
               <NotAvailable />
             )}
           </div>
 
-          <Booking date={date} isAvailable={isAvailabe} onSubmit={handleSubmit} />
+          <Booking
+            date={date}
+            isAvailable={isAvailabe}
+            onSubmit={handleSubmit}
+          />
         </div>
-          <MobileBooking/>
+        <MobileBooking />
       </div>
     </ticketContext.Provider>
   );

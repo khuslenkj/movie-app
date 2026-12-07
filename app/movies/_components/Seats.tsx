@@ -3,13 +3,15 @@ import { randomUUID } from "crypto";
 import { MouseEvent, useContext, useState } from "react";
 import { ticketContext } from "./context";
 import { ticketInfo } from "./MoviesCheckout";
+import { BookingData } from "@/libs/cloud-storage";
 
 type Props = {
   hall: HallId;
   onSelect: (event: MouseEvent<HTMLButtonElement>) => void;
+  bookedSeats: BookingData | undefined
 };
 
-export const Seats = ({ hall, onSelect }: Props) => {
+export const Seats = ({ hall, onSelect, bookedSeats }: Props) => {
   const selectedHall = HALLS[hall] as Hall;
   const selectedSeats = useContext(ticketContext);
 
@@ -36,7 +38,9 @@ export const Seats = ({ hall, onSelect }: Props) => {
               const vip = selectedHall.vipRows.includes(rowLabel)
                 ? "bg-[#FE9A0033] dark:bg-[#FE9A0033] border-amber-600 dark:text-[#FEE685]"
                 : "border-zinc-500 bg-[#71717B33]";
-              const state = selectedSeats.some(
+              const state = bookedSeats?.bookedSeats.includes(`${rowLabel}${index + 1}`)
+              ? "border-zinc-500 bg-[#71717B33] opacity-30 cursor-not-allowed line-through"
+              : selectedSeats.some(
                 (seat) => seat.seatId === `${rowLabel}${index + 1}`,
               )
                 ? "bg-black dark:bg-white border-[#9F0712] text-white dark:text-black"
@@ -50,14 +54,15 @@ export const Seats = ({ hall, onSelect }: Props) => {
                     onClick={onSelect}
                     key={`${rowLabel}${index + 1} b`}
                     id={`${rowLabel}${index + 1}`}
+                    disabled={bookedSeats?.bookedSeats.includes(`${rowLabel}${index + 1}`)}
                     value={
                       selectedHall.vipRows.includes(`${rowLabel}`)
                         ? 40000
                         : 20000
                     }
-                    className={`cursor-pointer size-8 rounded-t-[10px] rounded-b-lg border-b-[3px] text-xs font-medium ${remove} ${state}`}
+                    className={` size-8 rounded-t-[10px] rounded-b-lg border-b-[3px] text-xs font-medium ${remove} ${state}`}
                   >
-                    {index + 1}
+                    {bookedSeats?.bookedSeats.includes(`${rowLabel}${index + 1}`) ? 'X' : `${index + 1}`}
                   </button>
                 </div>
               );
