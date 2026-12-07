@@ -4,12 +4,14 @@ import { notFound } from "next/navigation";
 import { MoviePagePreview } from "@/app/movies/_components/MoviePagePreview";
 import { MoviesCheckout } from "../_components/MoviesCheckout";
 
+export const instant = false
+
 export const generateStaticParams = async () => {
   const movies = await getNowPlayingMovies();
   return movies.map((movie) => ({ id: String(movie.id) }));
 };
 
-export async function generateMetaData({
+export async function generateMetadata({
   params,
 }: PageProps<"/movies/[id]">): Promise<Metadata> {
   const { id } = await params;
@@ -23,7 +25,7 @@ export async function generateMetaData({
     description: movie?.overview,
     openGraph: {
       type: "article",
-      siteName: "The Daily",
+      siteName: "Box office",
       title: movie?.title,
       description: movie?.overview,
       images: [
@@ -49,7 +51,7 @@ const MoviesPage = async ({ params }: PageProps<"/movies/[id]">) => {
   );
   const trailerKey = trailer
     ? trailer.key
-    : moviesDetails.videos.results[0].key;
+    : moviesDetails.videos.results[0]?.key;
 
   return (
     <div>

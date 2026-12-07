@@ -7,15 +7,16 @@ import { ticketInfo } from "./MoviesCheckout";
 type Props = {
   hall: HallId;
   onSelect: (event: MouseEvent<HTMLButtonElement>) => void;
-  selectedSeats: ticketInfo[];
 };
 
-export const Seats = ({ hall, onSelect, selectedSeats }: Props) => {
+export const Seats = ({ hall, onSelect }: Props) => {
   const selectedHall = HALLS[hall] as Hall;
-  const selected = useContext(ticketContext);
+  const selectedSeats = useContext(ticketContext);
 
   return (
-    <div className="max-w-221 min-w-176 space-y-3">
+    <div className="w-221 shrink min-w-175 space-y-3 border border-neutral-200 dark:border-border rounded-2xl flex flex-col items-center justify-center pb-10">
+      <div className="w-md h-5 border-t border-red-400 rounded-t-full mt-10 "></div>
+      <div>Screen this way</div>
       {Array.from({ length: selectedHall.rows }, (_, index) => {
         const rowLabel = String.fromCharCode(65 + index);
         return (
@@ -27,25 +28,23 @@ export const Seats = ({ hall, onSelect, selectedSeats }: Props) => {
               )
                 ? "hidden"
                 : "";
-              const allSelected = selectedSeats.map((seat) =>
+              const allselected = selectedSeats.map((seat) =>
                 seat.seatId === `${rowLabel}${index + 1}`
                   ? "bg-black dark:bg-white border-[#9F0712] text-white dark:text-yellow"
                   : "",
               );
-              const finalSelected = selectedSeats.includes({
-                seatId: `${rowLabel}${index + 1}`,
-                price: selectedHall.vipRows.includes(`${rowLabel}`)
-                        ? 40000
-                        : 20000,
-                active: true
-              }) ? 'bg-black dark:bg-white border-[#9F0712] text-white dark:text-black' : '';
-              const vip = selectedHall.vipRows.includes(`${rowLabel}`)
+              const vip = selectedHall.vipRows.includes(rowLabel)
                 ? "bg-[#FE9A0033] dark:bg-[#FE9A0033] border-amber-600 dark:text-[#FEE685]"
                 : "border-zinc-500 bg-[#71717B33]";
+              const state = selectedSeats.some(
+                (seat) => seat.seatId === `${rowLabel}${index + 1}`,
+              )
+                ? "bg-black dark:bg-white border-[#9F0712] text-white dark:text-black"
+                : vip;
               return (
                 <div
                   key={`${rowLabel}${index + 1}`}
-                  className={`size-8 ${index + 1 === selectedHall.aislesAfter[0] ? "mr-5" : "mr-2"} ${index + 1 === selectedHall.aislesAfter[1] ? "mr-5" : "mr-2"}`}
+                  className={`size-8 ${selectedHall.aislesAfter.includes(index + 1) ? "mr-5" : "mr-2"}`}
                 >
                   <button
                     onClick={onSelect}
@@ -56,7 +55,7 @@ export const Seats = ({ hall, onSelect, selectedSeats }: Props) => {
                         ? 40000
                         : 20000
                     }
-                    className={`cursor-pointer size-8 rounded-t-[10px] rounded-b-lg border-b-[3px] text-xs font-medium ${remove} ${allSelected} ${vip}`}
+                    className={`cursor-pointer size-8 rounded-t-[10px] rounded-b-lg border-b-[3px] text-xs font-medium ${remove} ${state}`}
                   >
                     {index + 1}
                   </button>

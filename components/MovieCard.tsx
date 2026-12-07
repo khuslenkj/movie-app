@@ -1,6 +1,7 @@
 import React from "react";
 import { Clock, Star } from "lucide-react";
 import Link from "next/link";
+import { GENRES } from "@/constants/hall";
 
 type Props = {
   movie: Movie;
@@ -31,7 +32,7 @@ export const MovieCard = ({ movie }: Props) => {
           {movie.title}
         </div>
         <div className="mb-3 text-xs font-normal text-[#737373] dark:text-[#A1A1A1] ">
-          {movie.genre_ids}
+          {movie.genre_ids.map((id) => GENRES[id]).join(" · ")}
         </div>
         <div className="flex items-center mb-4.5 gap-1.5">
           <Clock size={12} className="text-[#737373] dark:text-[#A1A1A1] " />

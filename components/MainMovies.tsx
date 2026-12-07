@@ -38,7 +38,7 @@ export const MainMovies = ({ movies, genres }: Props) => {
     <div className="mb-22">
       <Preview movies={movies} genres={genres} />
       <div className="py-12 px-5 md:px-8">
-        <SearchInput length={filtered.length} filtered={filtered} onChange={handleChange}/>
+        <SearchInput length={Searched.length} filtered={filtered} onChange={handleChange}/>
         <div className="flex flex-wrap gap-2 items-center my-8">
           <SlidersHorizontal
             className="mr-2 text-[#737373] dark:text-[#A1A1A1] "
@@ -57,7 +57,7 @@ export const MainMovies = ({ movies, genres }: Props) => {
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
           {Searched.map((movie) => (
-            <MovieCard movie={movie} key={movie.id} />
+            <MovieCard movie={movie} key={movie.id}/>
           ))}
         </div>
       </div>

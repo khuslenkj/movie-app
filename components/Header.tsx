@@ -21,10 +21,10 @@ export const Header = () => {
         </div>
       </Link>
       <div className="flex space-x-1 items-center">
-        <div className="hidden md:flex text-sm font-normal text-[#737373] dark:text-[#A1A1A1] ">
+        <Link href='/#MainMovie' className="hidden md:flex text-sm font-normal text-[#737373] dark:text-[#A1A1A1] ">
           Now showing
-        </div>
-        <Link href={'scan'} className="border border-black rounded-lg p-2">
+        </Link>
+        <Link href={'/scan'} className="border border-black rounded-lg p-2">
           <ScanLine size={16} className="text-black dark:text-white" />
         </Link>
         <button

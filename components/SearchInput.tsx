@@ -20,7 +20,7 @@ export const SearchInput = ({length, filtered, onChange}: Props) => {
           {`${length} movies`}
         </div>
       </div>
-      <form className="w-87.5 md:w-[288px] h-11 rounded-3xl border border-[#D6D3D1] dark:border-[#525252] flex items-center pl-3 gap-3">
+      <form onSubmit={(event) => event.preventDefault()} className="w-87.5 md:w-[288px] h-11 rounded-3xl border border-[#D6D3D1] dark:border-[#525252] flex items-center pl-3 gap-3">
         <Search size={17} className="text-[#737373] dark:text-[#A1A1A1]" />
         <input
           onChange={onChange}

@@ -11,6 +11,8 @@ import { Booking } from "./Booking";
 import { Seats } from "./Seats";
 import { ticketContext } from "./context";
 import { eventNames } from "process";
+import { NotAvailable } from "./NotAvailable";
+import { MobileBooking } from "./MobileBooking";
 
 export interface ticketInfo {
   seatId: string;
@@ -61,30 +63,29 @@ const getDays = (today: string): Day[] =>
 export const MoviesCheckout = ({ movie }: Props) => {
   const [clicked, setClicked] = useState("0");
   const [date, setDate] = useState("Choose date");
-  const [selected, setSelected] = useState<ticketInfo>(
-    // {seatId: "",
-    // price: 0,}
-  );
-  const [activeStatus, setActiveStatus] = useState(false)
-  const [selectedSeats, setSelectedSeats] = useState<ticketInfo[]>([])
+  const [activeStatus, setActiveStatus] = useState(false);
+  const [selectedSeats, setSelectedSeats] = useState<ticketInfo[]>([]);
+  const [isAvailabe, setIsAvailable] = useState(false);
 
   const handleSelect = (event: MouseEvent<HTMLButtonElement>) => {
-    setActiveStatus((current) => !current)
-    const seat = {
-      seatId: event.currentTarget.id,
-      price: Number(event.currentTarget.value),
-      active: activeStatus
-    };
+    const seatId = event.currentTarget.id;
+    const price = Number(event.currentTarget.value);
 
-    setSelected(seat);
-    setSelectedSeats((current) => [...current, seat]);
+    setSelectedSeats((current) =>
+      current.some((seat) => seat.seatId === seatId)
+        ? current.filter((seat) => seat.seatId !== seatId)
+        : [...current, { seatId, price, active: true }],
+    );
   };
-  const finalSeats = selectedSeats.filter((current) => current.active)
 
-  console.log(finalSeats)
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     setClicked(event.currentTarget.id);
+    setSelectedSeats([]);
+    setIsAvailable(false);
+  };
+  const handleTimeClick = (event: MouseEvent<HTMLButtonElement>) => {
     setDate(event.currentTarget.value);
+    setIsAvailable(true);
   };
 
   const today = useSyncExternalStore(
@@ -95,8 +96,8 @@ export const MoviesCheckout = ({ movie }: Props) => {
   const days = today ? getDays(today) : [];
 
   return (
-    <ticketContext.Provider value={finalSeats}>
-      <div className="py-12 px-4">
+    <ticketContext.Provider value={selectedSeats}>
+      <div className="py-12 px-4 relative">
         <div className="flex justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-full bg-[#1717171A] dark:bg-[#E5E5E51A] text-xs font-semibold">
@@ -108,23 +109,34 @@ export const MoviesCheckout = ({ movie }: Props) => {
         </div>
         <Times
           onClick={handleClick}
+          onTimeClick={handleTimeClick}
           clicked={clicked}
           movie={movie}
           days={days}
         />
-        <div className="flex justify-between mb-6">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-full bg-[#1717171A] dark:bg-[#E5E5E51A] text-xs font-semibold">
-              02
+        <div className="flex gap-8 relative overflow-x-auto">
+          <div className="shrink">
+            <div className="flex justify-between items-center mb-6">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-full bg-[#1717171A] dark:bg-[#E5E5E51A] text-xs font-semibold">
+                  02
+                </div>
+                <div className="text-xl font-semibold">
+                  Find your favorite seat
+                </div>
+              </div>
+              <div className="text-xs font-normal">{`Hall ${movie.hall}`}</div>
             </div>
-            <div className="text-xl font-semibold">Find your favorite seat</div>
+            {isAvailabe ? (
+              <Seats hall={movie.hall} onSelect={handleSelect} />
+            ) : (
+              <NotAvailable />
+            )}
           </div>
-          <div className="text-xs font-normal">{`Hall ${movie.hall}`}</div>
+
+          <Booking date={date} isAvailable={isAvailabe} />
         </div>
-        <div className="flex">
-          <Seats hall={movie.hall} onSelect={handleSelect} selectedSeats={finalSeats} />
-          <Booking selectedseats={finalSeats} date={date} />
-        </div>
+          <MobileBooking/>
       </div>
     </ticketContext.Provider>
   );

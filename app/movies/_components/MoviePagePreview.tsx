@@ -1,4 +1,5 @@
-import { Clock, CalendarDays } from "lucide-react";
+import { Clock, CalendarDays, ArrowLeft } from "lucide-react";
+import Link from "next/link";
 import {
   Popover,
   PopoverContent,
@@ -6,20 +7,34 @@ import {
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
-} from "@/components/ui/popover"
+} from "@/components/ui/popover";
 import { Trailer } from "./Trailer";
+import { YouTubeEmbed } from "@next/third-parties/google";
 
 type Props = {
   movie: Movie;
-  runtime: number | null
-  genres: string[]
-  cast: string[]
-  trailerKey: string
+  runtime: number | null;
+  genres: string[];
+  cast: string[];
+  trailerKey: string;
 };
 
-export const MoviePagePreview = ({ movie, runtime, genres, cast, trailerKey }: Props) => {
+export const MoviePagePreview = ({
+  movie,
+  runtime,
+  genres,
+  cast,
+  trailerKey,
+}: Props) => {
   return (
     <div className="relative pl-5 md:pl-8 xl:pl-16 w-full pt-[89.5px] pb-10 h-auto rounded-0 md:rounded-3xl overflow-hidden ">
+      <Link
+        href="/"
+        className="relative z-10 mb-6 flex w-fit items-center gap-1.5 text-sm text-[#D4D4D8] hover:text-white"
+      >
+        <ArrowLeft size={14} />
+        Back to movies
+      </Link>
       <div className="flex items-end gap-10">
         <div className="w-44 h-66 rounded-xl z-10 overflow-hidden hidden md:block">
           <img
@@ -42,7 +57,7 @@ export const MoviePagePreview = ({ movie, runtime, genres, cast, trailerKey }: P
               </div>
             </div>
             <div className="flex items-center ">
-              <Clock size={14} color="#D4D4D8"/>
+              <Clock size={14} color="#D4D4D8" />
               <div className="p-3 border-r border-[#52525C] text-xs text-[#D4D4D8] font-normal leading-0">{`${runtime} min`}</div>
             </div>
             <div className="text-sm text-[#D4D4D8] font-normal ">
@@ -54,18 +69,32 @@ export const MoviePagePreview = ({ movie, runtime, genres, cast, trailerKey }: P
           </div>
           <div className="flex gap-1">
             <div className="text-xs font-semibold text-[#E4E4E7]">Starring</div>
-            <div className="text-xs font-normal text-[#9F9FA9] ">{cast.join(" · ")}</div>
+            <div className="text-xs font-normal text-[#9F9FA9] ">
+              {cast.join(" · ")}
+            </div>
           </div>
           <div className="mt-4 mb-3">
             <Popover>
-              <PopoverTrigger render={
-                <button className="py-2 px-2.5 border border-[#FFFFFF33] rounded-xl bg-[#FFFFFF0D] text-sm text-white font-medium flex gap-1.5
-                 items-center ">
-                  <CalendarDays size={14} color="white" />
-                  <div>Watch trailer</div>
-                </button>
-              }/>
-              <PopoverContent className={`w-114`}><Trailer trailerKey={trailerKey} movie={movie}/></PopoverContent>
+              <PopoverTrigger
+                render={
+                  <button
+                  disabled={!trailerKey}
+                    className="py-2 px-2.5 border border-[#FFFFFF33] rounded-xl bg-[#FFFFFF0D] text-sm text-white font-medium flex gap-1.5
+                 items-center disabled:opacity-50 "
+                  >
+                    <CalendarDays size={14} color="white" />
+                    <div>Watch trailer</div>
+                  </button>
+                }
+              />
+              <PopoverContent className={`w-200 h-auto absolute left-[-60] bottom-0`}>
+                <div className="p-6 h-auto space-y-3">
+                  <div>{`${movie.title} - Official Trailer`}</div>
+                  <div className="w-full h-auto rounded-lg">
+                    <YouTubeEmbed videoid={trailerKey} params="rel=0" />
+                  </div>
+                </div>
+              </PopoverContent>
             </Popover>
           </div>
         </div>

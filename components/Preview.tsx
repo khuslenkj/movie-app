@@ -36,12 +36,12 @@ export const Preview = ({movies, genres}: Props) => {
             <span className="text-sm text-white font-medium ">Get tickets</span>
             <ArrowRight size={16} color="white" />
           </Link>
-          <button className="flex items-center py-4 px-2.5 bg-transparent border border-[#FFFFFF33] gap-1.5 rounded-xl ">
+          <a href="#now-showing" className="flex items-center py-4 px-2.5 bg-transparent border border-[#FFFFFF33] gap-1.5 rounded-xl cursor-pointer ">
             <CalendarDays size={16} color="white" />
             <span className="text-sm text-white font-medium ">
               Browse lineup
             </span>
-          </button>
+          </a>
         </div>
       </div>
       <div className="absolute z-5 bg-black opacity-40 w-full h-full inset-0"></div>

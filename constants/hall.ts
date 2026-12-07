@@ -41,3 +41,26 @@ export type HallId = keyof typeof HALLS;
 export const hallIds = Object.keys(HALLS) as HallId[];
 
 export const SHOWTIMES = ["10:00", "13:00", "16:00", "19:00"];
+
+export const GENRES: Record<number, string> = {
+  28: "Action",
+  80: "Crime",
+  18: "Drama",
+  35: "Comedy",
+  27: "Horror",
+  10752: "War",
+  14: "Fantasy",
+  36: "History",
+  878: "Sci-Fi",
+  37: "Western",
+  10402: "Music",
+  53: "Thriller",
+  12: "Adventure",
+  16: "Animation",
+  10751: "Family",
+  9648: "Mystery",
+  10749: "Romance",
+  99: "Documentary",
+  10770: "TV Movie",
+};
+ 

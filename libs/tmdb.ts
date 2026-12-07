@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { hallIds, HALLS, SHOWTIMES } from "@/constants/hall";
+import Error, { ErrorProps } from "next/error";
 
 export const requestMovieData = async <RandomType>(): Promise<RandomType> => {
   try {
@@ -13,7 +14,7 @@ export const requestMovieData = async <RandomType>(): Promise<RandomType> => {
 
     return result;
   } catch (error) {
-    console.log(error);
+    throw new Error(error);
   }
 };
 
