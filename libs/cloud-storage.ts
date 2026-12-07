@@ -8,7 +8,7 @@ import {cache} from 'react'
 type seatInfo = {
   date: string;
   time: string;
-  allbookedSeats: string[];
+  bookedSeats: string[];
   id: number;
 };
 

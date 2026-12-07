@@ -107,7 +107,7 @@ export const MoviesCheckout = ({ movie }: Props) => {
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     await saveSeats({
       id: movie.id,
-      allbookedSeats: selectedSeats.map((seat) => seat.seatId),
+      bookedSeats: selectedSeats.map((seat) => seat.seatId),
       date: date,
       time: movie.time,
     });
