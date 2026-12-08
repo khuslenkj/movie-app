@@ -81,7 +81,7 @@ export const MoviesCheckout = ({ movie }: Props) => {
   const [date, setDate] = useState(
     `${days[0]?.weekday}, ${days[0]?.month} ${days[0]?.day}, 2026 · ${movie.time} · Hall ${movie.hall}`,
   );
-  const [bookingDate, setBookingDate] = useState(`${days[0].weekday}, ${days[0].month} ${days[0].day}`)
+  const [bookingDate, setBookingDate] = useState(`${days[0]?.weekday}, ${days[0]?.month} ${days[0]?.day}`)
   const [activeStatus, setActiveStatus] = useState(false);
   const [selectedSeats, setSelectedSeats] = useState<ticketInfo[]>([]);
   const [isAvailabe, setIsAvailable] = useState(false);
