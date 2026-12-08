@@ -81,17 +81,17 @@ export const MoviesCheckout = ({ movie }: Props) => {
   const [date, setDate] = useState(
     `${days[0]?.weekday}, ${days[0]?.month} ${days[0]?.day}, 2026 · ${movie.time} · Hall ${movie.hall}`,
   );
+  const [bookingDate, setBookingDate] = useState(`${days[0].weekday}, ${days[0].month} ${days[0].day}`)
   const [activeStatus, setActiveStatus] = useState(false);
   const [selectedSeats, setSelectedSeats] = useState<ticketInfo[]>([]);
   const [isAvailabe, setIsAvailable] = useState(false);
 
-  const path = `seats/${movie.id}-${date}-${movie.time}.json`;
+  const path = `seats/${movie.id}-${bookingDate}-${movie.time}.json`;
 
   const { data } = useQuery({
     queryKey: ["getseats", path],
     queryFn: () => fetchFile(path),
   });
-  const bookedSeatsJson = JSON.stringify(data);
   const bookedSeats = data;
 
   const handleSelect = (event: MouseEvent<HTMLButtonElement>) => {
@@ -108,7 +108,7 @@ export const MoviesCheckout = ({ movie }: Props) => {
     await saveSeats({
       id: movie.id,
       bookedSeats: selectedSeats.map((seat) => seat.seatId),
-      date: date,
+      date: bookingDate,
       time: movie.time,
     });
   };

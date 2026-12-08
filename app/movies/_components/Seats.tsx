@@ -8,7 +8,7 @@ import { BookingData } from "@/libs/cloud-storage";
 type Props = {
   hall: HallId;
   onSelect: (event: MouseEvent<HTMLButtonElement>) => void;
-  bookedSeats: BookingData | undefined
+  bookedSeats: BookingData | undefined;
 };
 
 export const Seats = ({ hall, onSelect, bookedSeats }: Props) => {
@@ -30,21 +30,20 @@ export const Seats = ({ hall, onSelect, bookedSeats }: Props) => {
               )
                 ? "hidden"
                 : "";
-              const allselected = selectedSeats.map((seat) =>
-                seat.seatId === `${rowLabel}${index + 1}`
-                  ? "bg-black dark:bg-white border-[#9F0712] text-white dark:text-yellow"
-                  : "",
-              );
-              const vip = selectedHall.vipRows.includes(rowLabel)
-                ? "bg-[#FE9A0033] dark:bg-[#FE9A0033] border-amber-600 dark:text-[#FEE685]"
-                : "border-zinc-500 bg-[#71717B33]";
-              const state = bookedSeats?.bookedSeats.includes(`${rowLabel}${index + 1}`)
-              ? "border-zinc-500 bg-[#71717B33] opacity-30 cursor-not-allowed line-through"
-              : selectedSeats.some(
-                (seat) => seat.seatId === `${rowLabel}${index + 1}`,
+              // const vip = selectedHall.vipRows.includes(rowLabel)
+              //   ? "bg-[#FE9A0033] dark:bg-[#FE9A0033] border-amber-600 dark:text-[#FEE685]"
+              //   : "border-zinc-500 bg-[#71717B33]";
+              const state = bookedSeats?.bookedSeats.includes(
+                `${rowLabel}${index + 1}`,
               )
-                ? "bg-black dark:bg-white border-[#9F0712] text-white dark:text-black"
-                : vip;
+                ? "border-zinc-500 bg-[#71717B33] opacity-30 cursor-not-allowed line-through"
+                : selectedSeats.some(
+                      (seat) => seat.seatId === `${rowLabel}${index + 1}`,
+                    )
+                  ? "bg-black dark:bg-white border-[#9F0712] text-white dark:text-black"
+                  : selectedHall.vipRows.includes(rowLabel)
+                    ? "bg-[#FE9A0033] dark:bg-[#FE9A0033] border-amber-600 dark:text-[#FEE685]"
+                    : "border-zinc-500 bg-[#71717B33]";
               return (
                 <div
                   key={`${rowLabel}${index + 1}`}
@@ -54,7 +53,9 @@ export const Seats = ({ hall, onSelect, bookedSeats }: Props) => {
                     onClick={onSelect}
                     key={`${rowLabel}${index + 1} b`}
                     id={`${rowLabel}${index + 1}`}
-                    disabled={bookedSeats?.bookedSeats.includes(`${rowLabel}${index + 1}`)}
+                    disabled={bookedSeats?.bookedSeats.includes(
+                      `${rowLabel}${index + 1}`,
+                    )}
                     value={
                       selectedHall.vipRows.includes(`${rowLabel}`)
                         ? 40000
@@ -62,7 +63,11 @@ export const Seats = ({ hall, onSelect, bookedSeats }: Props) => {
                     }
                     className={` size-8 rounded-t-[10px] rounded-b-lg border-b-[3px] text-xs font-medium ${remove} ${state}`}
                   >
-                    {bookedSeats?.bookedSeats.includes(`${rowLabel}${index + 1}`) ? 'X' : `${index + 1}`}
+                    {bookedSeats?.bookedSeats.includes(
+                      `${rowLabel}${index + 1}`,
+                    )
+                      ? "X"
+                      : `${index + 1}`}
                   </button>
                 </div>
               );

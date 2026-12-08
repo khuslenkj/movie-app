@@ -6,9 +6,10 @@ type Props = {
   length: number
   filtered: Movie[]
   onChange: ChangeEventHandler<HTMLInputElement, HTMLInputElement>
+  searchValue: string
 }
 
-export const SearchInput = ({length, filtered, onChange}: Props) => {
+export const SearchInput = ({length, filtered, onChange, searchValue}: Props) => {
 
   return (
     <div className="flex flex-wrap items-start justify-between space-y-11.5">
@@ -24,6 +25,7 @@ export const SearchInput = ({length, filtered, onChange}: Props) => {
         <Search size={17} className="text-[#737373] dark:text-[#A1A1A1]" />
         <input
           onChange={onChange}
+          value={searchValue}
           type="text"
           placeholder="Find your next movie"
           className="w-full text-[#737373] dark:text-[#A1A1A1] outline-none focus:text-black focus:dark:text-white"

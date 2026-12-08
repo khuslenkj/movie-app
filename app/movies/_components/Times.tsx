@@ -43,7 +43,7 @@ export const Times = ({
             onClick={onTimeClick}
             disabled={index === 0}
             value={`${day.weekday}, ${day.month} ${day.day}, 2026 · ${movie.time} · Hall ${movie.hall}`}
-            id={`${index + 8}`}
+            id={`${day.weekday}, ${day.month} ${day.day}`}
             className={`py-3.5 px-4.5 border bg-[#1717171A] dark:bg-[#E5E5E51A] rounded-xl border-[#171717] dark:border-[#E5E5E5] flex justify-center items-center text-sm font-medium absolute left-0 bottom-0 disabled:opacity-60  ${clicked === `${index}` ? "block" : "hidden"}`}
           >
             {index === 0 ? `${movie.time} Started` : movie.time}

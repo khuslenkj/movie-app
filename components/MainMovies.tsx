@@ -38,7 +38,7 @@ export const MainMovies = ({ movies, genres }: Props) => {
     <div className="mb-22">
       <Preview movies={movies} genres={genres} />
       <div className="py-12 px-5 md:px-8">
-        <SearchInput length={Searched.length} filtered={filtered} onChange={handleChange}/>
+        <SearchInput length={Searched.length} filtered={filtered} onChange={handleChange} searchValue={search}/>
         <div className="flex flex-wrap gap-2 items-center my-8">
           <SlidersHorizontal
             className="mr-2 text-[#737373] dark:text-[#A1A1A1] "
