@@ -121,6 +121,7 @@ export const MoviesCheckout = ({ movie }: Props) => {
   const handleTimeClick = (event: MouseEvent<HTMLButtonElement>) => {
     setDate(event.currentTarget.value);
     setIsAvailable(true);
+    setBookingDate(event.currentTarget.id)
   };
 
   return (
