@@ -16,7 +16,7 @@ export const Seats = ({ hall, onSelect, bookedSeats }: Props) => {
   const selectedSeats = useContext(ticketContext);
 
   return (
-    <div className="w-221 shrink min-w-175 space-y-3 border border-neutral-200 dark:border-border rounded-2xl flex flex-col items-center justify-center pb-10">
+    <div className="w-full xl:w-221 min-w-175 space-y-3 border border-neutral-200 dark:border-border rounded-2xl flex flex-col items-center justify-center pb-10">
       <div className="w-md h-5 border-t border-red-400 rounded-t-full mt-10 "></div>
       <div>Screen this way</div>
       {Array.from({ length: selectedHall.rows }, (_, index) => {

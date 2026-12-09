@@ -19,7 +19,7 @@ type Props = {
   trailerKey: string;
 };
 
-export const MoviePagePreview = ({
+export const MoviePagePreview = ({  
   movie,
   runtime,
   genres,

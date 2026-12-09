@@ -19,7 +19,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen max-w-full h-auto min-w-97.5 flex flex-col px-0 xl:px-20 relative">
+      <body className="min-h-screen w-screen h-auto flex flex-col px-0 xl:px-20 relative overflow-x-hidden">
         <ThemeProvide children={children}/>
         </body>
     </html>

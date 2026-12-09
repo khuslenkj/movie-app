@@ -7,15 +7,27 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
+  ChangeEvent,
 } from "react";
+import { useRouter } from "next/navigation";
 import { Booking } from "./Booking";
 import { Seats } from "./Seats";
 import { ticketContext } from "./context";
 import { eventNames } from "process";
 import { NotAvailable } from "./NotAvailable";
 import { MobileBooking } from "./MobileBooking";
-import { BookingData, saveSeats } from "@/libs/cloud-storage";
-import { useQuery } from "@tanstack/react-query";
+import { BookingData, saveSeats, saveTickets } from "@/libs/cloud-storage";
+import { useQueries, useQuery } from "@tanstack/react-query";
+import { Forum } from "./Forum";
+import { ForumSchema, ForumType } from "./ForumSchema";
+import {
+  Control,
+  useController,
+  useForm,
+  UseFormReturn,
+} from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 export interface ticketInfo {
   seatId: string;
@@ -25,6 +37,11 @@ export interface ticketInfo {
 
 type Props = {
   movie: Movie;
+};
+
+const defaults = {
+  username: "",
+  phoneNumber: "",
 };
 
 type Day = {
@@ -72,6 +89,7 @@ async function fetchFile(path: string): Promise<BookingData> {
 
 export const MoviesCheckout = ({ movie }: Props) => {
   const [clicked, setClicked] = useState("0");
+  const { push } = useRouter();
   const today = useSyncExternalStore(
     subscribeToToday,
     getToday,
@@ -81,10 +99,20 @@ export const MoviesCheckout = ({ movie }: Props) => {
   const [date, setDate] = useState(
     `${days[0]?.weekday}, ${days[0]?.month} ${days[0]?.day}, 2026 · ${movie.time} · Hall ${movie.hall}`,
   );
-  const [bookingDate, setBookingDate] = useState(`${days[0]?.weekday}, ${days[0]?.month} ${days[0]?.day}`)
+  const [bookingDate, setBookingDate] = useState(
+    `${days[0]?.weekday}, ${days[0]?.month} ${days[0]?.day}`,
+  );
   const [activeStatus, setActiveStatus] = useState(false);
   const [selectedSeats, setSelectedSeats] = useState<ticketInfo[]>([]);
   const [isAvailabe, setIsAvailable] = useState(false);
+  const [forumHidden, setForumHidden] = useState(true);
+  const [userInfo, setUserInfo] = useState({});
+
+  const forum = useForm<ForumType>({
+    resolver: zodResolver(ForumSchema),
+    mode: "onChange",
+    defaultValues: defaults,
+  });
 
   const path = `seats/${movie.id}-${bookingDate}-${movie.time}.json`;
 
@@ -92,7 +120,7 @@ export const MoviesCheckout = ({ movie }: Props) => {
     queryKey: ["getseats", path],
     queryFn: () => fetchFile(path),
   });
-  const bookedSeats = data;
+  const allbookedSeats = data;
 
   const handleSelect = (event: MouseEvent<HTMLButtonElement>) => {
     const seatId = event.currentTarget.id;
@@ -104,13 +132,50 @@ export const MoviesCheckout = ({ movie }: Props) => {
         : [...current, { seatId, price, active: true }],
     );
   };
+  const handleForumHide = () => {
+    setForumHidden(true);
+  };
+  const handleContinueForum = (event: React.MouseEvent<HTMLButtonElement>) => {
+    setForumHidden(false);
+    event.currentTarget.blur();
+  };
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const valid = await forum.trigger(["username", "phoneNumber"], {
+      shouldFocus: true,
+    });
+    if (!valid) return;
+
     await saveSeats({
+
       id: movie.id,
-      bookedSeats: selectedSeats.map((seat) => seat.seatId),
+      bookedSeats: !allbookedSeats
+        ? selectedSeats.map((seat) => seat.seatId)
+        : [
+            ...allbookedSeats.bookedSeats,
+            ...selectedSeats.map((seat) => seat.seatId),
+          ],
       date: bookingDate,
       time: movie.time,
     });
+
+    const ticketId = crypto.randomUUID();
+
+    await saveTickets({
+      name: forum.getValues().username,
+      phoneNumber: forum.getValues().phoneNumber,
+      bookedSeats: selectedSeats.map((seat) => seat.seatId),
+      id: movie.id,
+      date: bookingDate,
+      time: movie.time,
+      ticketid: ticketId,
+      price: `${selectedSeats.reduce((sum, seat) => sum + seat.price, 0)}`
+    });
+
+    push(`/ticket/${ticketId}`);
+
+    setSelectedSeats([]);
+    setForumHidden(true);
   };
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
@@ -121,12 +186,12 @@ export const MoviesCheckout = ({ movie }: Props) => {
   const handleTimeClick = (event: MouseEvent<HTMLButtonElement>) => {
     setDate(event.currentTarget.value);
     setIsAvailable(true);
-    setBookingDate(event.currentTarget.id)
+    setBookingDate(event.currentTarget.id);
   };
 
   return (
     <ticketContext.Provider value={selectedSeats}>
-      <div className="py-12 px-4 relative">
+      <div className="py-12 px-4 relative w-full">
         <div className="flex justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-full bg-[#1717171A] dark:bg-[#E5E5E51A] text-xs font-semibold">
@@ -160,20 +225,34 @@ export const MoviesCheckout = ({ movie }: Props) => {
               <Seats
                 hall={movie.hall}
                 onSelect={handleSelect}
-                bookedSeats={bookedSeats}
+                bookedSeats={allbookedSeats}
               />
             ) : (
               <NotAvailable />
             )}
           </div>
-
-          <Booking
-            date={date}
-            isAvailable={isAvailabe}
-            onSubmit={handleSubmit}
-          />
+          <div className="hidden xl:block">
+            <Booking
+              date={date}
+              isAvailable={isAvailabe}
+              onSubmit={handleContinueForum}
+            />
+          </div>
         </div>
-        <MobileBooking />
+        <MobileBooking
+          date={date}
+          isAvailabe={isAvailabe}
+          handleContinueForum={handleContinueForum}
+        />
+        <Forum
+          movie={movie}
+          date={bookingDate}
+          selectedSeats={selectedSeats}
+          onSubmit={handleSubmit}
+          ForumHide={handleForumHide}
+          hidden={forumHidden}
+          forum={forum}
+        />
       </div>
     </ticketContext.Provider>
   );

@@ -5,6 +5,17 @@ import { randomUUID, RandomUUIDOptions } from "node:crypto";
 import { text } from "node:stream/consumers";
 import {cache} from 'react'
 
+export interface ticketInfo {
+  name: string
+  phoneNumber: string
+  bookedSeats: string[]
+  id: number
+  date: string
+  time: string
+  ticketid: string
+  price: string
+}
+
 type seatInfo = {
   date: string;
   time: string;
@@ -17,7 +28,6 @@ export interface BookingData {
   bookedSeats: string[];
   date: string;
   time: string;
-  createdAt: string;
 }
 
 export const saveSeats = async (values: seatInfo) => {
@@ -35,3 +45,17 @@ export const saveSeats = async (values: seatInfo) => {
     },
   );
 };
+export const saveTickets = async (values: ticketInfo) => {
+  const newData = {
+    ...values,
+    createdAt: new Date().toISOString()
+  }
+  await put(
+    `tickets/${newData.ticketid}.json`,
+    JSON.stringify(newData),
+    {
+      access: 'private',
+      contentType: 'application/json'
+    }
+  )
+}

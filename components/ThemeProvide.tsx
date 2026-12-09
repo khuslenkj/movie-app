@@ -12,7 +12,7 @@ const queryClient = new QueryClient();
 
 export const ThemeProvide = ({ children }: Props) => {
   return (
-    <div>
+    <div className="min-h-screen flex flex-col justify-between">
       <ThemeProvider attribute="class" defaultTheme="dark">
         <QueryClientProvider client={queryClient}>
           <Header />

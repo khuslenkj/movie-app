@@ -1,6 +1,6 @@
 import { Armchair } from "lucide-react";
 import { ticketInfo } from "./MoviesCheckout";
-import { useContext } from "react";
+import { MouseEvent, MouseEventHandler, useContext } from "react";
 import { ticketContext } from "./context";
 import { stringify } from "querystring";
 import { SubmitEvent } from "react";
@@ -9,7 +9,7 @@ import { Form } from "@base-ui/react";
 type Props = {
   date: string;
   isAvailable: boolean;
-  onSubmit: (event: React.SubmitEvent<HTMLFormElement>) => void;
+  onSubmit: (event: MouseEvent<HTMLButtonElement>) => void;
 };
 
 export const Booking = ({ date, isAvailable, onSubmit }: Props) => {
@@ -17,9 +17,8 @@ export const Booking = ({ date, isAvailable, onSubmit }: Props) => {
   const count = selectedseats.length;
   const totalPrice = selectedseats.reduce((sum, seat) => sum + seat.price, 0);
   return (
-    <Form
-      onSubmit={onSubmit}
-      className="w-75 shrink-0 h-min p-6 space-y-5 border border-neutral-200 dark:border-border rounded-2xl sticky top-16.25 hidden xl:block "
+    <div
+      className="bg-background w-75 shrink-0 h-min p-6 space-y-5 border border-neutral-200 dark:border-border rounded-2xl sticky top-16.25"
     >
       <div className="text-sm font-semibold flex items-center gap-2.5">
         <Armchair size={18} color="#FB2C36" />
@@ -42,6 +41,7 @@ export const Booking = ({ date, isAvailable, onSubmit }: Props) => {
       </div>
       <button
         type="submit"
+        onClick={onSubmit}
         disabled={!isAvailable || count === 0}
         className="w-full h-12 bg-black dark:bg-white text-sm font-medium text-white dark:text-black rounded-xl disabled:opacity-60 "
       >
@@ -50,6 +50,6 @@ export const Booking = ({ date, isAvailable, onSubmit }: Props) => {
       <div className="self-center text-xs font-normal text-[#737373] dark:text-[#A1A1A1] ">
         Seats are reserved when you confirm your booking.
       </div>
-    </Form>
+    </div>
   );
 };

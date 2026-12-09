@@ -1,3 +1,9 @@
+import {z} from "zod"
+
+declare global {
+    type ForumTypes = any
+
+
 type Hall = {
   rows: number;
   columns: number;
@@ -39,3 +45,4 @@ type MovieDetails = {
     }[];
   };
 };
+}
