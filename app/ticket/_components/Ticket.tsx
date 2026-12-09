@@ -60,8 +60,12 @@ export const Ticket = ({ ticketid, movies }: Props) => {
             </div>
             <div>
               <div className="text-xs">Seats</div>
-              <div className="flex px-2 py-0.5 border border-border bg-[#F5F5F5] dark:bg-[#262626] gap-1.5 rounded-sm text-sm">
-                {data?.bookedSeats.map((a) => a)}
+              <div className="flex gap-1.5">
+                {data?.bookedSeats.map((a) => (
+                  <div className="flex px-2 py-0.5 border border-border bg-[#F5F5F5] dark:bg-[#262626] gap-1.5 rounded-sm text-sm">
+                    {a}
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -75,7 +79,7 @@ export const Ticket = ({ ticketid, movies }: Props) => {
           <div className="flex flex-col items-center pt-2.5 pb-3.5">
             <div className="bg-white">
                 <QRCodeSVG
-                value={`/ticket/${ticketid}`}
+                value={`https://movies-app-kj-220f.vercel.app//ticket/${ticketid}`}
                 size={164}
                 />
             </div>
@@ -90,8 +94,8 @@ export const Ticket = ({ ticketid, movies }: Props) => {
         Download it or take a screenshot with the QR code visible.
       </div>
       <div className="flex gap-2 h-12">
-        <button className="w-[170%] bg-black dark:bg-white text-white dark:text-black text-sm font-semibold rounded-lg">↓   Download ticket</button>
-        <button className="w-full bg-background border border-border text-sm font-semibold rounded-lg">Share</button>
+        <button className="cursor-pointer w-[170%] bg-black dark:bg-white text-white dark:text-black text-sm font-semibold rounded-lg">↓   Download ticket</button>
+        <button className="cursor-pointer w-full bg-background border border-border text-sm font-semibold rounded-lg">Share</button>
       </div>
     </div>
   );
