@@ -58,7 +58,10 @@ export const MoviePagePreview = ({
             </div>
             <div className="flex items-center ">
               <Clock size={14} color="#D4D4D8" />
-              <div className="p-3 border-r border-[#52525C] text-xs text-[#D4D4D8] font-normal leading-0">{`${runtime} min`}</div>
+              <div className="p-3 border-r border-[#52525C] text-xs text-[#D4D4D8] font-normal leading-0 flex">
+                <div>{runtime}</div>
+                <div>min</div>
+              </div>
             </div>
             <div className="text-sm text-[#D4D4D8] font-normal ">
               {genres.join(" · ")}
@@ -87,7 +90,7 @@ export const MoviePagePreview = ({
                   </button>
                 }
               />
-              <PopoverContent className={`w-200 h-auto absolute left-[-60] bottom-0`}>
+              <PopoverContent className={`w-screen xl:w-200 h-auto absolute -left-10 md:-left-60 bottom-0`}>
                 <div className="p-6 h-auto space-y-3">
                   <div>{`${movie.title} - Official Trailer`}</div>
                   <div className="w-full h-auto rounded-lg">
