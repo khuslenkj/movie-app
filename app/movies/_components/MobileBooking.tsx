@@ -22,8 +22,6 @@ export const MobileBooking = ({
   const selectedseats = useContext(ticketContext);
   const count = selectedseats.length;
   const totalPrice = selectedseats.reduce((sum, seat) => sum + seat.price, 0);
-  const [bookingVisible, setBookingVisible] = useState(false);
-  console.log(bookingVisible);
   return (
     <div className="bg-background w-full h-18 flex justify-between items-center px-10 absolute bottom-0 z-30 xl:hidden">
       <div className="space-y-0.5">

@@ -122,36 +122,36 @@ export const MoviesCheckout = ({ movie }: Props) => {
     setForumHidden(false);
     event.currentTarget.blur();
   };
-  const handleSubmit = async () => {
-    const valid = await forum.trigger(["username", "phoneNumber"], {
-      shouldFocus: true,
-    });
-    if (!valid) return;
+    const handleSubmit = async () => {
+      const valid = await forum.trigger(["username", "phoneNumber"], {
+        shouldFocus: true,
+      });
+      if (!valid) return;
 
-    await saveSeats({
-      id: movie.id,
-      bookedSeats: !allbookedSeats
-        ? selectedSeats.map((seat) => seat.seatId)
-        : [
-            ...allbookedSeats.bookedSeats,
-            ...selectedSeats.map((seat) => seat.seatId),
-          ],
-      date: bookingDate,
-      time: movie.time,
-    });
+      await saveSeats({
+        id: movie.id,
+        bookedSeats: !allbookedSeats
+          ? selectedSeats.map((seat) => seat.seatId)
+          : [
+              ...allbookedSeats.bookedSeats,
+              ...selectedSeats.map((seat) => seat.seatId),
+            ],
+        date: bookingDate,
+        time: movie.time,
+      });
 
-    const ticketId = crypto.randomUUID();
+      const ticketId = crypto.randomUUID();
 
-    await saveTickets({
-      name: forum.getValues().username,
-      phoneNumber: forum.getValues().phoneNumber,
-      bookedSeats: selectedSeats.map((seat) => seat.seatId),
-      id: movie.id,
-      date: bookingDate,
-      time: movie.time,
-      ticketid: ticketId,
-      price: `${selectedSeats.reduce((sum, seat) => sum + seat.price, 0)}`,
-    });
+      await saveTickets({
+        name: forum.getValues().username,
+        phoneNumber: forum.getValues().phoneNumber,
+        bookedSeats: selectedSeats.map((seat) => seat.seatId),
+        id: movie.id,
+        date: bookingDate,
+        time: movie.time,
+        ticketid: ticketId,
+        price: `${selectedSeats.reduce((sum, seat) => sum + seat.price, 0)}`,
+      });
 
     push(`/ticket/${ticketId}`);
 
@@ -172,7 +172,7 @@ export const MoviesCheckout = ({ movie }: Props) => {
 
   const submitting: boolean = forum.formState.isSubmitting;
 
-  const submit = async (event) => {
+  const submit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     await forum.handleSubmit(handleSubmit)(event);
   };
