@@ -1,15 +1,7 @@
-import { Clock, CalendarDays, ArrowLeft } from "lucide-react";
+"use client";
+import { Clock, CalendarDays, ArrowLeft, X } from "lucide-react";
 import Link from "next/link";
-import {
-  Popover,
-  PopoverContent,
-  PopoverDescription,
-  PopoverHeader,
-  PopoverTitle,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { Trailer } from "./Trailer";
-import { YouTubeEmbed } from "@next/third-parties/google";
+import { useState } from "react";
 
 type Props = {
   movie: Movie;
@@ -19,13 +11,21 @@ type Props = {
   trailerKey: string;
 };
 
-export const MoviePagePreview = ({  
+export const MoviePagePreview = ({
   movie,
   runtime,
   genres,
   cast,
   trailerKey,
 }: Props) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const handleOpen = () => {
+    setIsOpen(true);
+  };
+  const handleClose = () => {
+    setIsOpen(false);
+  };
+
   return (
     <div className="relative pl-5 md:pl-8 xl:pl-16 w-full pt-[89.5px] pb-10 h-auto rounded-0 md:rounded-3xl overflow-hidden ">
       <Link
@@ -77,28 +77,15 @@ export const MoviePagePreview = ({
             </div>
           </div>
           <div className="mt-4 mb-3">
-            <Popover>
-              <PopoverTrigger
-                render={
-                  <button
-                  disabled={!trailerKey}
-                    className="py-2 px-2.5 border border-[#FFFFFF33] rounded-xl bg-[#FFFFFF0D] text-sm text-white font-medium flex gap-1.5
+            <button
+              onClick={handleOpen}
+              disabled={!trailerKey}
+              className="py-2 px-2.5 border border-[#FFFFFF33] rounded-xl bg-[#FFFFFF0D] text-sm text-white font-medium flex gap-1.5
                  items-center disabled:opacity-50 "
-                  >
-                    <CalendarDays size={14} color="white" />
-                    <div>Watch trailer</div>
-                  </button>
-                }
-              />
-              <PopoverContent className={`w-screen xl:w-200 h-auto absolute -left-10 md:-left-60 bottom-0`}>
-                <div className="p-6 h-auto space-y-3">
-                  <div>{`${movie.title} - Official Trailer`}</div>
-                  <div className="w-full h-auto rounded-lg">
-                    <YouTubeEmbed videoid={trailerKey} params="rel=0" />
-                  </div>
-                </div>
-              </PopoverContent>
-            </Popover>
+            >
+              <CalendarDays size={14} color="white" />
+              <div>Watch trailer</div>
+            </button>
           </div>
         </div>
       </div>
@@ -110,6 +97,26 @@ export const MoviePagePreview = ({
           aria-hidden="true"
           className="h-full w-full object-cover"
         />
+      </div>
+      <div
+        className={`bg-background max-w-200 aspect-video fixed w-full h-auto transform-none top-1/2! left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 ${!isOpen ? "hidden" : ""}`}
+      >
+        <div className="p-6 h-auto space-y-3">
+          <div className="flex justify-between items-end">
+            <div>{`${movie.title} - Official Trailer`}</div>
+            <button onClick={handleClose} className="text-4xl">
+              <X />
+            </button>
+          </div>
+          <div className="w-full h-auto rounded-lg">
+            <iframe
+              className="w-full aspect-video"
+              src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(trailerKey)}`}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            ></iframe>
+          </div>
+        </div>
       </div>
     </div>
   );

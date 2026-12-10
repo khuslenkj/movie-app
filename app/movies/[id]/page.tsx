@@ -59,6 +59,7 @@ const MoviesPage = async ({ params }: MoviePageProps) => {
   const trailerKey = trailer
     ? trailer.key
     : moviesDetails.videos.results[0]?.key;
+    console.log(trailerKey)
 
   return (
     <div>

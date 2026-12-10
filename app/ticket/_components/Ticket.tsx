@@ -57,7 +57,8 @@ export const Ticket = ({ ticketid, movies, isStaff }: Props) => {
 
     try {
       const dataUrl = await toPng(pic, {
-        cacheBust: true,
+        includeQueryParams: true,
+        cacheBust: false,
         pixelRatio: 2,
       });
 
@@ -66,6 +67,7 @@ export const Ticket = ({ ticketid, movies, isStaff }: Props) => {
       link.href = dataUrl;
       link.click();
     } catch (error) {
+      console.log(error)
       throw new Error("Download failed");
     }
   };
