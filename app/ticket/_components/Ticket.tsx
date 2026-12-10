@@ -7,6 +7,7 @@ import { toPng } from "html-to-image";
 import { ChangeEvent, useRef, useState } from "react";
 import { StaffForm } from "../_components/StaffForm";
 import { useRouter } from "next/navigation";
+import { boolean } from "zod";
 
 type Props = {
   ticketid: string;
@@ -40,6 +41,7 @@ export const Ticket = ({ ticketid, movies, isStaff }: Props) => {
     }
 
   const handleSubmit = () => {
+        if (!pin) return;
         pin && setCheked(true)
         pin && push('/scan')
     }
@@ -83,7 +85,7 @@ export const Ticket = ({ ticketid, movies, isStaff }: Props) => {
 
   return (
     <div className="w-87.5 flex flex-col justify-center gap-4 bg-background mb-10">
-      <div className="mb-1 text-xl font-semibold">Booking confirmed</div>
+      <div className={`${isStaff ? 'hidden' : ''}  mb-1 text-xl font-semibold`}>Booking confirmed</div>
       <div
         ref={targetDivRef}
         className="w-full rounded-3xl border border-border overflow-hidden bg-background"
@@ -164,7 +166,7 @@ export const Ticket = ({ ticketid, movies, isStaff }: Props) => {
           Share
         </button>
       </div>
-      {isStaff && <StaffForm checked={checked} handleSubmit={handleSubmit} handleValue={handleValue} />}
+      {isStaff && <StaffForm checked={checked} handleSubmit={handleSubmit} handleValue={handleValue} pin={pin} />}
     </div>
   );
 };

@@ -4,6 +4,7 @@ type Props = {
     checked: boolean
     handleValue: ChangeEventHandler<HTMLInputElement, HTMLInputElement>
     handleSubmit: () => void
+    pin: boolean
 }
 
 export const StaffForm = ({checked, handleSubmit, handleValue}: Props) => {
