@@ -1,32 +1,17 @@
 "use client";
 import { Times } from "./Times";
-import {
-  useState,
-  useSyncExternalStore,
-  MouseEvent,
-  createContext,
-  useContext,
-  useEffect,
-  useRef,
-  ChangeEvent,
-} from "react";
+import { useState, useSyncExternalStore, MouseEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Booking } from "./Booking";
 import { Seats } from "./Seats";
 import { ticketContext } from "./context";
-import { eventNames } from "process";
 import { NotAvailable } from "./NotAvailable";
 import { MobileBooking } from "./MobileBooking";
 import { BookingData, saveSeats, saveTickets } from "@/libs/cloud-storage";
-import { useQueries, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Forum } from "./Forum";
 import { ForumSchema, ForumType } from "./ForumSchema";
-import {
-  Control,
-  useController,
-  useForm,
-  UseFormReturn,
-} from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 export interface ticketInfo {
@@ -102,11 +87,9 @@ export const MoviesCheckout = ({ movie }: Props) => {
   const [bookingDate, setBookingDate] = useState(
     `${days[0]?.weekday}, ${days[0]?.month} ${days[0]?.day}`,
   );
-  const [activeStatus, setActiveStatus] = useState(false);
   const [selectedSeats, setSelectedSeats] = useState<ticketInfo[]>([]);
   const [isAvailabe, setIsAvailable] = useState(false);
   const [forumHidden, setForumHidden] = useState(true);
-  const [userInfo, setUserInfo] = useState({});
 
   const forum = useForm<ForumType>({
     resolver: zodResolver(ForumSchema),
@@ -139,15 +122,13 @@ export const MoviesCheckout = ({ movie }: Props) => {
     setForumHidden(false);
     event.currentTarget.blur();
   };
-  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const handleSubmit = async () => {
     const valid = await forum.trigger(["username", "phoneNumber"], {
       shouldFocus: true,
     });
     if (!valid) return;
 
     await saveSeats({
-
       id: movie.id,
       bookedSeats: !allbookedSeats
         ? selectedSeats.map((seat) => seat.seatId)
@@ -169,7 +150,7 @@ export const MoviesCheckout = ({ movie }: Props) => {
       date: bookingDate,
       time: movie.time,
       ticketid: ticketId,
-      price: `${selectedSeats.reduce((sum, seat) => sum + seat.price, 0)}`
+      price: `${selectedSeats.reduce((sum, seat) => sum + seat.price, 0)}`,
     });
 
     push(`/ticket/${ticketId}`);
@@ -187,6 +168,13 @@ export const MoviesCheckout = ({ movie }: Props) => {
     setDate(event.currentTarget.value);
     setIsAvailable(true);
     setBookingDate(event.currentTarget.id);
+  };
+
+  const submitting: boolean = forum.formState.isSubmitting;
+
+  const submit = async (event) => {
+    event.preventDefault();
+    await forum.handleSubmit(handleSubmit)(event);
   };
 
   return (
@@ -248,10 +236,11 @@ export const MoviesCheckout = ({ movie }: Props) => {
           movie={movie}
           date={bookingDate}
           selectedSeats={selectedSeats}
-          onSubmit={handleSubmit}
+          onSubmit={submit}
           ForumHide={handleForumHide}
           hidden={forumHidden}
           forum={forum}
+          submitting={submitting}
         />
       </div>
     </ticketContext.Provider>

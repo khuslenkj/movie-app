@@ -65,7 +65,7 @@ export const Ticket = ({ ticketid, movies }: Props) => {
   };
 
   return (
-    <div className="w-87.5 flex flex-col justify-center gap-4 bg-background">
+    <div className="w-87.5 flex flex-col justify-center gap-4 bg-background mb-10">
       <div className="mb-1 text-xl font-semibold">Booking confirmed</div>
       <div
         ref={targetDivRef}

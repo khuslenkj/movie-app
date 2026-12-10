@@ -1,13 +1,10 @@
 "use client";
-import React, { useEffect } from "react";
 import { useState } from "react";
-import { error } from "console";
 import { useZxing } from "react-zxing";
 import { ScanLine, Camera } from "lucide-react";
 
 export const CameraScanner = () => {
   const [paused, setPaused] = useState(false);
-  const [result, setResult] = useState("");
   const [enable, setEnable] = useState(false);
   const handleEnable = () => {
     setEnable((current) => !current);

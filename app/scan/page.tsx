@@ -1,5 +1,4 @@
 import { CameraScanner } from "@/components/Camera"
-import { Metadata } from "next";
 
 export const instant = false
 

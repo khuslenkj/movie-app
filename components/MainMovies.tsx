@@ -1,5 +1,4 @@
 "use client";
-import React from "react";
 import { useState } from "react";
 import { SearchInput } from "./SearchInput";
 import { SlidersHorizontal } from "lucide-react";
