@@ -24,6 +24,7 @@ async function fetchFile(path: string): Promise<ticketInfo> {
 export const Ticket = ({ ticketid, movies, isStaff }: Props) => {
   const [checked, setCheked] = useState(false);
   const [value, setValue] = useState("");
+  const [wrong, setWrong] = useState(false)
   const { push } = useRouter();
   const targetDivRef = useRef<HTMLDivElement>(null);
   const ticketpath = `tickets/${ticketid}.json`;
@@ -41,7 +42,11 @@ export const Ticket = ({ ticketid, movies, isStaff }: Props) => {
 
   const handleSubmit = (event: MouseEvent<HTMLButtonElement>) => {
     event?.preventDefault();
-    if (!pin) return;
+    if (!pin) {
+      setWrong(true)
+      return
+    };
+    pin && setWrong(false)
     pin && setCheked(true);
     pin && push("/scan");
   };
@@ -179,6 +184,7 @@ export const Ticket = ({ ticketid, movies, isStaff }: Props) => {
           handleSubmit={handleSubmit}
           handleValue={handleValue}
           pin={pin}
+          wrong={wrong}
         />
       )}
     </div>
