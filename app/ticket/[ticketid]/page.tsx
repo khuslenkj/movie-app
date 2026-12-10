@@ -22,7 +22,7 @@ const TicketPage = async ({ params }: PageProps<"/ticket/[ticketid]">) => {
   const { ticketid } = await params;
   return (
     <div className="flex justify-center">
-      <Ticket ticketid={ticketid} movies={movies} />
+      <Ticket ticketid={ticketid} movies={movies}/>
     </div>
   );
 };

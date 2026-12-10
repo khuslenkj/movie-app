@@ -78,7 +78,7 @@ export const Forum = ({
             className="w-full h-12 rounded-2xl flex justify-center items-center bg-black dark:bg-white text-white dark:text-black"
           >
             <ShieldCheck size={16} />
-            <span className="ml-1">{`Confirm booking · ₮ ${selectedSeats.reduce((sum, seat) => sum + seat.price, 0)}`}</span>
+            <span className="ml-1">{forum.formState.isSubmitting ? 'Confirming...' :  `Confirm booking · ₮ ${selectedSeats.reduce((sum, seat) => sum + seat.price, 0)}`}</span>
           </button>
         <div className="justify-self-center text-xs">
           Keep your ticket link private. Your QR code is your entry pass.
