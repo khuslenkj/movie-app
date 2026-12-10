@@ -1,5 +1,3 @@
-import { ticketInfo } from "@/app/movies/_components/MoviesCheckout";
-import { useQuery } from "@tanstack/react-query";
 import { Metadata } from "next";
 import { Ticket } from "../_components/Ticket";
 import { getNowPlayingMovies } from "@/libs/tmdb";
@@ -17,12 +15,20 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const TicketPage = async ({ params }: PageProps<"/ticket/[ticketid]">) => {
+const TicketPage = async ({
+  params,
+  searchParams,
+}: PageProps<"/ticket/[ticketid]">) => {
   const movies = await getNowPlayingMovies();
   const { ticketid } = await params;
+
+  const { qr } = await searchParams;
+
+  const isStaff = qr === '1'
+
   return (
-    <div className="flex justify-center">
-      <Ticket ticketid={ticketid} movies={movies}/>
+    <div className="flex flex-col items-center justify-center">
+      <Ticket ticketid={ticketid} movies={movies} isStaff={isStaff} />
     </div>
   );
 };
