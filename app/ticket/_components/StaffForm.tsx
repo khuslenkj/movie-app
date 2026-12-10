@@ -1,9 +1,9 @@
-import { ChangeEventHandler } from "react"
+import { ChangeEventHandler, MouseEvent } from "react"
 
 type Props = {
     checked: boolean
     handleValue: ChangeEventHandler<HTMLInputElement, HTMLInputElement>
-    handleSubmit: () => void
+    handleSubmit: (event: MouseEvent<HTMLButtonElement>) => void
     pin: boolean
 }
 

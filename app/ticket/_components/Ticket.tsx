@@ -4,15 +4,14 @@ import { ticketInfo } from "@/libs/cloud-storage";
 import { useQuery } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
 import { toPng } from "html-to-image";
-import { ChangeEvent, useRef, useState } from "react";
+import { ChangeEvent, useRef, useState, MouseEvent } from "react";
 import { StaffForm } from "../_components/StaffForm";
 import { useRouter } from "next/navigation";
-import { boolean } from "zod";
 
 type Props = {
   ticketid: string;
   movies: Movie[];
-  isStaff: boolean
+  isStaff: boolean;
 };
 
 async function fetchFile(path: string): Promise<ticketInfo> {
@@ -23,9 +22,9 @@ async function fetchFile(path: string): Promise<ticketInfo> {
 }
 
 export const Ticket = ({ ticketid, movies, isStaff }: Props) => {
-  const [checked, setCheked] = useState(false)
-  const [value, setValue] = useState('')
-  const {push} = useRouter()
+  const [checked, setCheked] = useState(false);
+  const [value, setValue] = useState("");
+  const { push } = useRouter();
   const targetDivRef = useRef<HTMLDivElement>(null);
   const ticketpath = `tickets/${ticketid}.json`;
   const { data } = useQuery({
@@ -34,17 +33,18 @@ export const Ticket = ({ ticketid, movies, isStaff }: Props) => {
   });
   const movie = movies.find((a) => a.id === data?.id);
 
-  const pin = value === '123'
+  const pin = value === "123";
 
   const handleValue = (event: ChangeEvent<HTMLInputElement>) => {
-        setValue(event.currentTarget.value)
-    }
+    setValue(event.currentTarget.value);
+  };
 
-  const handleSubmit = () => {
-        if (!pin) return;
-        pin && setCheked(true)
-        pin && push('/scan')
-    }
+  const handleSubmit = (event: MouseEvent<HTMLButtonElement>) => {
+    event?.preventDefault();
+    if (!pin) return;
+    pin && setCheked(true);
+    pin && push("/scan");
+  };
 
   const handleDownload = async () => {
     const pic = targetDivRef.current;
@@ -85,7 +85,9 @@ export const Ticket = ({ ticketid, movies, isStaff }: Props) => {
 
   return (
     <div className="w-87.5 flex flex-col justify-center gap-4 bg-background mb-10">
-      <div className={`${isStaff ? 'hidden' : ''}  mb-1 text-xl font-semibold`}>Booking confirmed</div>
+      <div className={`${isStaff ? "hidden" : ""}  mb-1 text-xl font-semibold`}>
+        Booking confirmed
+      </div>
       <div
         ref={targetDivRef}
         className="w-full rounded-3xl border border-border overflow-hidden bg-background"
@@ -138,7 +140,9 @@ export const Ticket = ({ ticketid, movies, isStaff }: Props) => {
             <div className="text-base font-semibold">{`Total    ₮ ${data?.price}`}</div>
             <div className="text-xs">{ticketid}</div>
           </div>
-          <div className={`${isStaff ? 'hidden' : 'flex'} flex-col items-center pt-2.5 pb-3.5`} >
+          <div
+            className={`${isStaff ? "hidden" : "flex"} flex-col items-center pt-2.5 pb-3.5`}
+          >
             <div className="bg-white p-2">
               <QRCodeSVG
                 value={`https://movies-app-kj-220f.vercel.app//ticket/${ticketid}?qr=1`}
@@ -149,24 +153,34 @@ export const Ticket = ({ ticketid, movies, isStaff }: Props) => {
           </div>
         </div>
       </div>
-      <div className={`${isStaff ? 'hidden' : ''} text-sm font-semibold`}>
+      <div className={`${isStaff ? "hidden" : ""} text-sm font-semibold`}>
         Save your ticket before you leave.
       </div>
-      <div className={`${isStaff ? 'hidden' : ''} text-sm`}>
+      <div className={`${isStaff ? "hidden" : ""} text-sm`}>
         Download it or take a screenshot with the QR code visible.
       </div>
-      <div className={`${isStaff ? 'hidden' : 'flex'} gap-2 h-12`}>
+      <div className={`${isStaff ? "hidden" : "flex"} gap-2 h-12`}>
         <button
           onClick={handleDownload}
           className="cursor-pointer w-[170%] bg-black dark:bg-white text-white dark:text-black text-sm font-semibold rounded-lg"
         >
           ↓ Download ticket
         </button>
-        <button onClick={handleShare} className="cursor-pointer w-full bg-background border border-border text-sm font-semibold rounded-lg">
+        <button
+          onClick={handleShare}
+          className="cursor-pointer w-full bg-background border border-border text-sm font-semibold rounded-lg"
+        >
           Share
         </button>
       </div>
-      {isStaff && <StaffForm checked={checked} handleSubmit={handleSubmit} handleValue={handleValue} pin={pin} />}
+      {isStaff && (
+        <StaffForm
+          checked={checked}
+          handleSubmit={handleSubmit}
+          handleValue={handleValue}
+          pin={pin}
+        />
+      )}
     </div>
   );
 };
