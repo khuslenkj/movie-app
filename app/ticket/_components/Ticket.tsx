@@ -185,6 +185,7 @@ export const Ticket = ({ ticketid, movies, isStaff }: Props) => {
           handleValue={handleValue}
           pin={pin}
           wrong={wrong}
+          value={value}
         />
       )}
     </div>

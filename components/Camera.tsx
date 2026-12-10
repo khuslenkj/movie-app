@@ -34,13 +34,10 @@ export const CameraScanner = () => {
 
   return (
     <div className="min-w-87.5 max-w-118 rounded-2xl p-6 border border-[#E5E5E5] dark:border-[#525252] ">
-      <div className="w-full h-72 rounded-xl mb-5 bg-black overflow-hidden relative ">
-        <video
-          muted
-          playsInline
-          ref={ref}
-          className={`w-full h-full ${enable ? "" : "hidden"}`}
-        ></video>
+      <div
+        className={`w-full h-72 rounded-xl mb-5 bg-black overflow-hidden relative `}
+      >
+        <video muted playsInline ref={ref} className={`w-full h-full ${enable ? '' : 'hidden'}`}></video>
         <div
           className={`w-full h-full flex-col justify-center items-center gap-4 ${enable ? "hidden" : "flex"} text-white`}
         >
